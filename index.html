@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon SMS Sorgulama</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 500px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #39ff14;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14, 0 0 30px #39ff14;
+            animation: neon-flicker 2s infinite alternate;
+        }
+        
+        .login-section, .sms-section {
+            background-color: rgba(15, 15, 15, 0.8);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.3);
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #39ff14;
+            font-size: 1.1rem;
+            text-shadow: 0 0 5px #39ff14;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: #1a1a1a;
+            border: 2px solid #39ff14;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            box-shadow: 0 0 10px #39ff14;
+        }
+        
+        button {
+            background-color: #39ff14;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #2bd80f;
+            box-shadow: 0 0 15px #39ff14;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .countdown-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(15, 15, 15, 0.8);
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+        }
+        
+        .countdown-text {
+            color: #39ff14;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px #39ff14;
+        }
+        
+        .countdown-bar {
+            height: 10px;
+            background-color: #1a1a1a;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .countdown-progress {
+            height: 100%;
+            width: 100%;
+            background-color: #39ff14;
+            border-radius: 5px;
+            animation: countdown 120s linear forwards;
+            box-shadow: 0 0 10px #39ff14;
+        }
+        
+        .logout-btn {
+            background-color: transparent;
+            color: #39ff14;
+            border: 2px solid #39ff14;
+            margin-top: 20px;
+            width: auto;
+            padding: 8px 15px;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(57, 255, 20, 0.1);
+        }
+        
+        @keyframes neon-flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14, 0 0 30px #39ff14;
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+            }
+        }
+        
+        @keyframes countdown {
+            from {
+                width: 100%;
+            }
+            to {
+                width: 0%;
+            }
+        }
+        
+        .error-message {
+            color: #ff3333;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            text-shadow: 0 0 5px #ff3333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>NEON SMS SORGULAMA</h1>
+        
+        <div id="loginSection" class="login-section">
+            <div class="input-group">
+                <label for="keyInput">KEY GİRİN</label>
+                <input type="text" id="keyInput" placeholder="lscsfree">
+            </div>
+            <button id="loginBtn">GİRİŞ YAP</button>
+            <div id="keyError" class="error-message hidden">Geçersiz key! Lütfen doğru key girin.</div>
+        </div>
+        
+        <div id="smsSection" class="sms-section hidden">
+            <div class="input-group">
+                <label for="phoneInput">GSM YAZ</label>
+                <input type="text" id="phoneInput" placeholder="05XXXXXXXXX">
+            </div>
+            <button id="smsBtn">SMS GÖNDER</button>
+            
+            <div id="countdownContainer" class="countdown-container hidden">
+                <div class="countdown-text">SMS gönderiliyor...</div>
+                <div class="countdown-bar">
+                    <div class="countdown-progress"></div>
+                </div>
+            </div>
+            
+            <button id="logoutBtn" class="logout-btn">ÇIKIŞ YAP</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginSection = document.getElementById('loginSection');
+            const smsSection = document.getElementById('smsSection');
+            const keyInput = document.getElementById('keyInput');
+            const loginBtn = document.getElementById('loginBtn');
+            const keyError = document.getElementById('keyError');
+            const phoneInput = document.getElementById('phoneInput');
+            const smsBtn = document.getElementById('smsBtn');
+            const countdownContainer = document.getElementById('countdownContainer');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            // Giriş butonu işlevi
+            loginBtn.addEventListener('click', function() {
+                if (keyInput.value === 'lscsfree') {
+                    loginSection.classList.add('hidden');
+                    smsSection.classList.remove('hidden');
+                    keyError.classList.add('hidden');
+                } else {
+                    keyError.classList.remove('hidden');
+                }
+            });
+            
+            // SMS gönderme butonu işlevi
+            smsBtn.addEventListener('click', function() {
+                const phoneNumber = phoneInput.value;
+                if (phoneNumber && phoneNumber.length >= 10) {
+                    countdownContainer.classList.remove('hidden');
+                    
+                    // 2 dakika sonra geri sayımı sıfırla
+                    setTimeout(function() {
+                        countdownContainer.classList.add('hidden');
+                        // Geri sayım çubuğunu sıfırla
+                        const progressBar = document.querySelector('.countdown-progress');
+                        progressBar.style.animation = 'none';
+                        setTimeout(() => {
+                            progressBar.style.animation = 'countdown 120s linear forwards';
+                        }, 10);
+                    }, 120000); // 2 dakika = 120 saniye = 120000 milisaniye
+                }
+            });
+            
+            // Çıkış butonu işlevi
+            logoutBtn.addEventListener('click', function() {
+                smsSection.classList.add('hidden');
+                loginSection.classList.remove('hidden');
+                keyInput.value = '';
+                phoneInput.value = '';
+                countdownContainer.classList.add('hidden');
+            });
+            
+            // Enter tuşu ile giriş yapma
+            keyInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+            
+            // Enter tuşu ile SMS gönderme
+            phoneInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    smsBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
